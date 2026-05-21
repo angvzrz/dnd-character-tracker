@@ -17,10 +17,10 @@ export function CharacterName({ characterId, name }: CharacterNameProps) {
 
   return (
     <Input
+      variant="underline"
       placeholder="Character Name"
       defaultValue={name}
       onChange={handleNameChange}
-      className="rounded-none bg-transparent p-0 border-0 border-b-2 border-input focus-visible:ring-0"
     />
   );
 }
