@@ -1,11 +1,11 @@
 import { cn } from '@/lib/utils';
-import { useCharacterStore, type Character } from '@/store/character.store';
+import { useCharacterStore } from '@/store/character.store';
 import { FavouriteIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { applyDamage, applyHealing } from '@/rules/hp';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 interface HpSectionProps {
   readonly characterId: string;
@@ -13,9 +13,6 @@ interface HpSectionProps {
 
 export function HpSection({ characterId }: HpSectionProps) {
   const hp = useCharacterStore((state) => state.characters[characterId].hp);
-  const [currentHp, setCurrentHp] = useState(hp.current.toString());
-  const [maxHp, setMaxHp] = useState(hp.max.toString());
-  const [tempHp, setTempHp] = useState(hp.temp.toString());
   const updateHp = useCharacterStore((state) => state.updateCharacter);
   const hpAmountRef = useRef<HTMLInputElement>(null);
 
@@ -27,8 +24,6 @@ export function HpSection({ characterId }: HpSectionProps) {
       hp: updatedHp,
     });
 
-    setTempHp(updatedHp.temp.toString());
-    setCurrentHp(updatedHp.current.toString());
     hpAmountRef.current!.value = '';
   };
 
@@ -40,34 +35,15 @@ export function HpSection({ characterId }: HpSectionProps) {
       hp: updatedHp,
     });
 
-    setCurrentHp(updatedHp.current.toString());
     hpAmountRef.current!.value = '';
   };
 
   return (
     <div className="flex flex-col items-center justify-center gap-4">
       <div className="flex gap-6 ">
-        <HpValue
-          characterId={characterId}
-          variant="current"
-          value={currentHp}
-          setValue={setCurrentHp}
-          updateHp={updateHp}
-        />
-        <HpValue
-          characterId={characterId}
-          variant="max"
-          value={maxHp}
-          setValue={setMaxHp}
-          updateHp={updateHp}
-        />
-        <HpValue
-          characterId={characterId}
-          variant="temp"
-          value={tempHp}
-          setValue={setTempHp}
-          updateHp={updateHp}
-        />
+        <HpValue characterId={characterId} variant="current" />
+        <HpValue characterId={characterId} variant="max" />
+        <HpValue characterId={characterId} variant="temp" />
       </div>
 
       <div className="flex">
@@ -100,23 +76,20 @@ type HpVariant = 'max' | 'current' | 'temp';
 interface HpValueProps {
   readonly characterId: string;
   readonly variant: HpVariant;
-  readonly value: string;
-  readonly setValue: (value: string) => void;
-  readonly updateHp: (id: string, updatedCharacter: Partial<Character>) => void;
 }
 
-function HpValue({ characterId, variant, value, setValue, updateHp }: HpValueProps) {
+function HpValue({ characterId, variant }: HpValueProps) {
   const hp = useCharacterStore((state) => state.characters[characterId].hp);
+  const updateHp = useCharacterStore((state) => state.updateCharacter);
 
   const handleHpChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = event.target.value;
 
     if (!newValue) {
-      setValue('');
+      event.target.value = '';
       return;
     }
 
-    setValue(newValue);
     updateHp(characterId, {
       hp: {
         ...hp,
@@ -131,7 +104,7 @@ function HpValue({ characterId, variant, value, setValue, updateHp }: HpValuePro
         <HearthIcon variant={variant} />
         <Input
           variant="underline"
-          value={value}
+          value={hp[variant]}
           onChange={handleHpChange}
           className={cn(
             'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-accent text-sm text-center font-bold border-b-0',
