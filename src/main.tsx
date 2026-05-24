@@ -10,6 +10,7 @@ const existingCharacters = useCharacterStore.getState().characters;
 
 if (Object.keys(existingCharacters).length === 0) {
   useCharacterStore.getState().setCharacters({ '1': mockCharacter });
+  useCharacterStore.getState().setActiveCharacter('1');
 }
 
 createRoot(document.getElementById('root')!).render(
