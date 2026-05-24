@@ -1,4 +1,4 @@
-import type { AbilityScores } from '@/store/character.store';
+import type { AbilityKey } from './abilityScores';
 
 export const SKILL_KEYS = [
   'acrobatics',
@@ -25,7 +25,7 @@ export type SkillKey = (typeof SKILL_KEYS)[number];
 export type ProficiencyLevel = 'none' | 'proficient' | 'expertise';
 export type SkillProficiencies = Record<SkillKey, ProficiencyLevel>;
 
-export const SKILL_ABILITY_MAP: Record<SkillKey, keyof AbilityScores> = {
+export const SKILL_ABILITY_MAP: Record<SkillKey, AbilityKey> = {
   acrobatics: 'dexterity',
   animalHandling: 'wisdom',
   arcana: 'intelligence',
