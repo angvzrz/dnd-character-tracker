@@ -16,6 +16,8 @@ export const ABILITY_ABBREVIATIONS: Record<keyof Abilities, string> = {
   constitution: 'CON',
 };
 
+export type AbilityKey = keyof Abilities;
+
 export function getModifier(score: number): number {
   return Math.floor((score - 10) / 2);
 }
