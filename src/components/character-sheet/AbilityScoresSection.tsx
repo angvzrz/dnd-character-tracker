@@ -11,7 +11,7 @@ export function AbilityScoresSection() {
   const abilityAbbr = Object.entries(ABILITY_ABBREVIATIONS);
 
   return (
-    <ol className="grid grid-cols-6 gap-16">
+    <ol className="grid grid-cols-6  place-items-center">
       {abilityAbbr.map(([key, abbr]) => {
         return <AbilityScore key={key} abilityKey={key} abbr={abbr} />;
       })}
@@ -50,7 +50,7 @@ function AbilityScore({ abilityKey, abbr }: AbilityScoreProps) {
   };
 
   return (
-    <li className="flex flex-col items-center justify-center p-2 rounded-full border aspect-square ">
+    <li className="flex flex-col items-center justify-center p-2 rounded-full border size-28">
       <span className="text-xs text-muted-foreground">{abbr}</span>
       <span className="text-lg font-semibold text-primary">{modifierBonus}</span>
       <Input
