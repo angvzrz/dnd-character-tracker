@@ -16,10 +16,10 @@ import {
 } from './components/ui/card';
 import { Badge } from './components/ui/badge';
 import { getAbilityModifiers } from './rules/abilityScores';
-import { useCharacterStore } from './store/character.store';
+import { useActiveCharacter } from './store/selectors';
 
 function App() {
-  const character = useCharacterStore((state) => state.characters['1']);
+  const character = useActiveCharacter();
   const modifiers = getAbilityModifiers(character.abilityScores);
 
   return (
@@ -28,11 +28,11 @@ function App() {
         <CardHeader>
           <div className="flex items-center gap-4 justify-between">
             <CardTitle className="flex items-center">
-              <CharacterName characterId={character.id} name={character.name} />
+              <CharacterName name={character.name} />
               <Badge variant="outline">Level {character.level}</Badge>
             </CardTitle>
             <div className="flex items-baseline justify-around w-full">
-              <HpSection characterId={character.id} />
+              <HpSection />
               <AcSection dexterity={modifiers.dexterity} />
               <InitiativeSection dexterity={modifiers.dexterity} />
             </div>

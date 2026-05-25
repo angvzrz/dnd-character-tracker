@@ -6,12 +6,10 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { applyDamage, applyHealing } from '@/rules/hp';
 import { useRef } from 'react';
+import { useActiveCharacter } from '@/store/selectors';
 
-interface HpSectionProps {
-  readonly characterId: string;
-}
-
-export function HpSection({ characterId }: HpSectionProps) {
+export function HpSection() {
+  const characterId = useActiveCharacter().id;
   const hp = useCharacterStore((state) => state.characters[characterId].hp);
   const updateHp = useCharacterStore((state) => state.updateCharacter);
   const hpAmountRef = useRef<HTMLInputElement>(null);
