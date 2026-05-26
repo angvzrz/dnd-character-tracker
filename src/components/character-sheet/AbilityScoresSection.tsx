@@ -33,18 +33,15 @@ function AbilityScore({ abilityKey, abbr }: AbilityScoreProps) {
   const modifierBonus = modifier >= 0 ? `+${modifier}` : modifier.toString();
   const updateAbilityScore = useCharacterStore((state) => state.updateCharacter);
 
-  const handleScoreChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newScore = event.target.value;
+  const handleScoreChange = (event: React.FocusEvent<HTMLInputElement>) => {
+    const newScore = Number.parseInt(event.target.value);
 
-    if (!newScore) {
-      event.target.value = '';
-      return;
-    }
+    if (Number.isNaN(newScore)) return;
 
     updateAbilityScore(character.id, {
       abilityScores: {
         ...abilityScores,
-        [abilityKey as keyof typeof abilityScores]: Number.parseInt(newScore),
+        [abilityKey as keyof AbilityKey]: newScore,
       },
     });
   };
@@ -55,8 +52,8 @@ function AbilityScore({ abilityKey, abbr }: AbilityScoreProps) {
       <span className="text-lg font-semibold text-primary">{modifierBonus}</span>
       <Input
         variant="underline"
-        value={score}
-        onChange={handleScoreChange}
+        defaultValue={score}
+        onBlur={handleScoreChange}
         className="text-sm text-muted-foreground text-center w-6"
       />
     </li>
