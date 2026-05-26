@@ -7,11 +7,11 @@ import {
   type SkillKey,
 } from '@/rules/skills';
 import { getAbilityModifiers } from '@/rules/abilityScores';
-import { useCharacterStore } from '@/store/character.store';
 import { ProficiencyCheck } from '../common';
+import { useActiveCharacter } from '@/store/selectors';
 
 export function SkillsSection() {
-  const character = useCharacterStore((state) => state.characters['1']);
+  const character = useActiveCharacter();
   const abilityModifiers = getAbilityModifiers(character.abilityScores);
   const proficiencyBonus = character.proficiencyBonus;
   const characterSkills = character.skills;
