@@ -1,6 +1,12 @@
-import type { Character } from '@/store/character.store';
+export interface Hp {
+  current: number;
+  max: number;
+  temp: number;
+}
 
-export function applyDamage(hp: Character['hp'], damage: number): Character['hp'] {
+export type HpKey = keyof Hp;
+
+export function applyDamage(hp: Hp, damage: number): Hp {
   const tempAfter = Math.max(hp.temp - damage, 0);
   const damageToHp = Math.max(damage - hp.temp, 0);
   const currentAfter = Math.max(hp.current - damageToHp, 0);
@@ -8,12 +14,12 @@ export function applyDamage(hp: Character['hp'], damage: number): Character['hp'
   return { ...hp, temp: tempAfter, current: currentAfter };
 }
 
-export function applyHealing(hp: Character['hp'], healing: number): Character['hp'] {
+export function applyHealing(hp: Hp, healing: number): Hp {
   const currentAfter = Math.min(hp.current + healing, hp.max);
   return { ...hp, current: currentAfter };
 }
 
-export function applyTempHp(hp: Character['hp'], tempHp: number): Character['hp'] {
+export function applyTempHp(hp: Hp, tempHp: number): Hp {
   const tempAfter = Math.max(hp.temp, tempHp);
   return { ...hp, temp: tempAfter };
 }

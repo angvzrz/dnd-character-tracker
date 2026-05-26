@@ -4,7 +4,7 @@ import { FavouriteIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { applyDamage, applyHealing } from '@/rules/hp';
+import { applyDamage, applyHealing, type HpKey } from '@/rules/hp';
 import { useRef } from 'react';
 import { useActiveCharacter } from '@/store/selectors';
 
@@ -69,11 +69,9 @@ export function HpSection() {
   );
 }
 
-type HpVariant = 'max' | 'current' | 'temp';
-
 interface HpValueProps {
   readonly characterId: string;
-  readonly variant: HpVariant;
+  readonly variant: HpKey;
 }
 
 function HpValue({ characterId, variant }: HpValueProps) {
@@ -118,7 +116,7 @@ function HpValue({ characterId, variant }: HpValueProps) {
 }
 
 interface HearthIconProps {
-  readonly variant: 'max' | 'current' | 'temp';
+  readonly variant: HpKey;
 }
 
 function HearthIcon({ variant }: HearthIconProps) {

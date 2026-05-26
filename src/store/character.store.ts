@@ -1,4 +1,5 @@
 import type { Abilities } from '@/rules/abilityScores';
+import type { Hp } from '@/rules/hp';
 import type { SkillProficiencies } from '@/rules/skills';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -12,11 +13,7 @@ export interface Character {
   subclass: string;
   race: string;
   background: string;
-  hp: {
-    current: number;
-    max: number;
-    temp: number;
-  };
+  hp: Hp;
   abilityScores: Abilities;
   skills: SkillProficiencies;
 }
