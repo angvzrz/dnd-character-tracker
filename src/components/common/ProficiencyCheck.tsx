@@ -12,6 +12,8 @@ export function ProficiencyCheck({ proficiencyLevel }: ProficiencyCheckProps) {
       <TooltipTrigger
         render={
           <button
+            type="button"
+            aria-label={proficiencyLevel}
             className={cn('size-2 rounded-full', {
               'border border-gray-300': proficiencyLevel === 'none',
               'bg-purple-500': proficiencyLevel === 'proficient',
