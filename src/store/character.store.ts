@@ -1,14 +1,8 @@
+import type { Abilities } from '@/rules/abilityScores';
+import type { Hp } from '@/rules/hp';
+import type { SkillProficiencies } from '@/rules/skills';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-export interface AbilityScores {
-  strength: number;
-  dexterity: number;
-  intelligence: number;
-  charisma: number;
-  wisdom: number;
-  constitution: number;
-}
 
 export interface Character {
   id: string;
@@ -19,12 +13,9 @@ export interface Character {
   subclass: string;
   race: string;
   background: string;
-  hp: {
-    current: number;
-    max: number;
-    temp: number;
-  };
-  abilityScores: AbilityScores;
+  hp: Hp;
+  abilityScores: Abilities;
+  skills: SkillProficiencies;
 }
 
 export interface CharacterState {
