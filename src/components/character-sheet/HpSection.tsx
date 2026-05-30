@@ -4,8 +4,14 @@ import { FavouriteIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { applyDamage, applyHealing, type HpKey } from '@/rules/hp';
-import { useRef } from 'react';
+import {
+  applyDamage,
+  applyHealing,
+  clampCurrentHp,
+  updateMaxHp,
+  type HpKey,
+} from '@/rules/hp';
+import { useEffect, useRef, useState } from 'react';
 import { useActiveCharacter } from '@/store/selectors';
 
 export function HpSection() {
@@ -13,6 +19,24 @@ export function HpSection() {
   const hp = useCharacterStore((state) => state.characters[characterId].hp);
   const updateHp = useCharacterStore((state) => state.updateCharacter);
   const hpAmountRef = useRef<HTMLInputElement>(null);
+
+  const handleHpBlur = (newTotal: number, variant: HpKey) => {
+    if (Number.isNaN(newTotal)) return;
+
+    if (variant === 'current') {
+      const clamped = clampCurrentHp(newTotal, hp.max);
+      updateHp(characterId, { hp: { ...hp, current: clamped } });
+      return;
+    }
+
+    if (variant === 'max') {
+      const updatedHp = updateMaxHp(hp, newTotal);
+      updateHp(characterId, { hp: updatedHp });
+      return;
+    }
+
+    updateHp(characterId, { hp: { ...hp, temp: newTotal } });
+  };
 
   const handleApplyDamage = () => {
     const damage = Number.parseInt(hpAmountRef.current?.value || '0');
@@ -39,9 +63,9 @@ export function HpSection() {
   return (
     <div className="flex flex-col items-center justify-center gap-4">
       <div className="flex gap-6 ">
-        <HpValue characterId={characterId} variant="current" />
-        <HpValue characterId={characterId} variant="max" />
-        <HpValue characterId={characterId} variant="temp" />
+        <HpValue hpValue={hp.current} variant="current" onBlur={handleHpBlur} />
+        <HpValue hpValue={hp.max} variant="max" onBlur={handleHpBlur} />
+        <HpValue hpValue={hp.temp} variant="temp" onBlur={handleHpBlur} />
       </div>
 
       <div className="flex">
@@ -70,28 +94,29 @@ export function HpSection() {
 }
 
 interface HpValueProps {
-  readonly characterId: string;
+  readonly hpValue: number;
   readonly variant: HpKey;
+  readonly onBlur: (newTotal: number, variant: HpKey) => void;
 }
 
-function HpValue({ characterId, variant }: HpValueProps) {
-  const hp = useCharacterStore((state) => state.characters[characterId].hp);
-  const updateHp = useCharacterStore((state) => state.updateCharacter);
+function HpValue({ hpValue, variant, onBlur }: HpValueProps) {
+  const [inputValue, setInputValue] = useState<string>(String(hpValue));
 
-  const handleHpChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = event.target.value;
+  // Sync our local string value whenever the source of truth (Zustand store) updates
+  useEffect(() => {
+    setInputValue(String(hpValue));
+  }, [hpValue]);
 
-    if (!newValue) {
-      event.target.value = '';
-      return;
-    }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+  };
 
-    updateHp(characterId, {
-      hp: {
-        ...hp,
-        [variant]: Number.parseInt(newValue),
-      },
-    });
+  const handleBlur = () => {
+    const numValue = Number.parseInt(inputValue);
+
+    if (inputValue === '' || Number.isNaN(numValue)) setInputValue(String(hpValue));
+    else if (numValue !== hpValue) onBlur(numValue, variant);
+    else setInputValue(String(hpValue));
   };
 
   return (
@@ -100,8 +125,11 @@ function HpValue({ characterId, variant }: HpValueProps) {
         <HearthIcon variant={variant} />
         <Input
           variant="underline"
-          value={hp[variant]}
-          onChange={handleHpChange}
+          value={inputValue}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          inputMode="numeric"
+          maxLength={2}
           className={cn(
             'absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-accent text-sm text-center font-bold border-b-0',
             variant === 'temp' && 'text-muted-foreground',
